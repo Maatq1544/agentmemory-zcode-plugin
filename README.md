@@ -9,6 +9,8 @@
 [![Hooks: 12](https://img.shields.io/badge/hooks-12-orange.svg)](#hooks)
 [![Skills: 16](https://img.shields.io/badge/skills-16-purple.svg)](#skills)
 
+> **Note on CI:** This repository ships a `.github/workflows/ci.yml` that runs lint, secrets scan, and structure checks on every push. Whether it actually executes depends on whether your GitHub account has Actions minutes enabled — public repositories on free accounts without billing attached may have Actions disabled. The same checks are reproducible locally: `./scripts/probe-hook.sh` exercises all 12 hooks against a live agentmemory server, and the secrets/structure checks are the same `grep` / `node -e` commands listed in the workflow file.
+
 ## What is this
 
 A drop-in plugin for the [Zcode](https://zcode.dev) CLI that wires the [agentmemory](https://github.com/rohitg00/agentmemory) memory layer into every session automatically. Once installed, every tool call, prompt, session boundary, and commit is captured as an observation and stored in a local agentmemory server. The agent can then `recall`, `recap`, `handoff`, and `remember` across sessions — full continuity without manual logging.
@@ -202,4 +204,4 @@ PRs welcome. Read [CONTRIBUTING.md](./CONTRIBUTING.md) first — it covers the p
 
 [MIT](./LICENSE) © 2026 Maatq1544 and contributors.
 
-This plugin is a Zcode integration of [agentmemory](https://github.com/rohitg00/agentmemory) by Rohit Gurnani. The hook scripts and skills here are derivative works of the upstream agentmemory plugin.
+This plugin is a Zcode integration of [agentmemory](https://github.com/rohitg00/agentmemory) by Rohit Ghumare. The hook scripts and skills here are derivative works of the upstream agentmemory plugin, which is distributed under the Apache License 2.0. See [NOTICE](./NOTICE) for attribution details.
