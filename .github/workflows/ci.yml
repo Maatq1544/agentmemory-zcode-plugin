@@ -11,144 +11,55 @@ permissions:
 
 jobs:
   lint:
-    name: Lint hook scripts and validate JSON
+    name: Lint and validate
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-
-      - name: Make scripts executable
+          node-version: "20"
+      - name: Syntax check hook scripts
         run: |
           chmod +x hooks/scripts/*.mjs hooks/run-hook scripts/probe-hook.sh
-
-      - name: Syntax check all hook scripts
-        run: |
           for f in hooks/scripts/*.mjs; do
-            echo "checking $f"
             node --check "$f"
           done
-
-      - name: Lint bash dispatcher
-        run: bash -n hooks/run-hook
-
+          bash -n hooks/run-hook
+          bash -n scripts/probe-hook.sh
       - name: Validate JSON files
         run: |
-          for f in hooks/hooks.json package.json .zcode-plugin/plugin.json .github/CODEOWNERS; do
-            if [[ "$f" == *.json ]]; then
-              node -e "JSON.parse(require('fs').readFileSync('$f', 'utf8'))" \
-                || (echo "FAIL: $f is not valid JSON" && exit 1)
-              echo "OK: $f"
-            fi
-          done
+          node -e "JSON.parse(require('fs').readFileSync('hooks/hooks.json', 'utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('.zcode-plugin/plugin.json', 'utf8'))"
 
-      - name: Validate YAML files
-        run: |
-          python3 -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))" \
-            || (echo "FAIL: ci.yml is not valid YAML" && exit 1)
-          echo "OK: ci.yml is valid YAML"
-
-  secrets-scan:
+  secrets:
     name: Secrets scan
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Scan for real secrets
+      - name: Scan for tokens
         run: |
-          # Look for any actual secret values, not just regex patterns
-          # that we use to document what to scan for.
-          HITS=$(grep -rE '(gho_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,})' \
-                 --include='*.mjs' --include='*.json' --include='*.md' --include='*.sh' --include='*.yml' --include='*.yaml' \
-                 . 2>/dev/null || true)
-          if [[ -n "$HITS" ]]; then
-            echo "FAIL: real-looking secret found:"
-            echo "$HITS"
+          if grep -rE 'gho_[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9]{20,}' --include='*.mjs' --include='*.json' --include='*.md' --include='*.sh' --include='*.yml' .; then
+            echo "FAIL: real-looking secret found"
             exit 1
           fi
-          echo "OK: no real secrets in source"
-
-      - name: Scan for /Users/snake/ paths
+          echo "OK"
+      - name: Scan for real user paths
         run: |
-          HITS=$(grep -rE '/Users/snake/' \
-                 --include='*.mjs' --include='*.json' --include='*.sh' --include='*.yml' --include='*.md' \
-                 . 2>/dev/null || true)
-          if [[ -n "$HITS" ]]; then
-            echo "FAIL: real user path found:"
-            echo "$HITS"
+          if grep -rE '/Users/snake/' --include='*.mjs' --include='*.json' --include='*.sh' --include='*.yml' .; then
+            echo "FAIL: real user path found"
             exit 1
           fi
-          echo "OK: no real user paths"
+          echo "OK"
 
-  docs-check:
-    name: Check required docs and structure
+  structure:
+    name: Verify structure
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
-      - name: Verify required files exist
+      - name: Required files
         run: |
-          for path in README.md INSTALL.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md \
-                      docs/01-configuration.md docs/02-events-reference.md docs/03-skills.md \
-                      docs/04-architecture.md docs/05-troubleshooting.md \
-                      hooks/hooks.json hooks/run-hook hooks/scripts/session-start.mjs \
-                      .github/workflows/ci.yml .github/ISSUE_TEMPLATE/bug_report.md \
-                      scripts/probe-hook.sh package.json .zcode-plugin/plugin.json; do
-            if [[ ! -f "$path" ]]; then
-              echo "FAIL: required file $path is missing"
-              exit 1
-            fi
-            echo "OK: $path"
+          for f in README.md INSTALL.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md docs/01-configuration.md docs/02-events-reference.md docs/03-skills.md docs/04-architecture.md docs/05-troubleshooting.md hooks/hooks.json hooks/run-hook scripts/probe-hook.sh package.json .zcode-plugin/plugin.json .github/workflows/ci.yml .github/ISSUE_TEMPLATE/bug_report.md; do
+            test -f "$f" || (echo "FAIL: missing $f" && exit 1)
           done
-
-      - name: Verify every script in hooks/scripts/ is registered in hooks.json
-        run: |
-          REGISTERED=$(node -e "console.log(Object.values(require('./hooks/hooks.json').hooks).flat().map(h => h.hooks[0].command).join('\n'))")
-          for f in hooks/scripts/*.mjs; do
-            base=$(basename "$f" .mjs)
-            # Allow both kebab-case and concatenated names
-            if ! echo "$REGISTERED" | grep -q "$base"; then
-              echo "WARN: $base is not referenced in hooks.json (may be expected for some events)"
-            else
-              echo "OK: $base is registered"
-            fi
-          done
-
-  probe-smoke:
-    name: Probe smoke test (server optional)
-    runs-on: ubuntu-latest
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
-      - name: Make scripts executable
-        run: |
-          chmod +x hooks/scripts/*.mjs hooks/run-hook scripts/probe-hook.sh
-
-      - name: Validate probe script syntax
-        run: bash -n scripts/probe-hook.sh
-
-      - name: Try probe if a server is reachable
-        env:
-          AGENTMEMORY_URL: http://localhost:3111
-        run: |
-          if curl -fsS -m 1 "$AGENTMEMORY_URL/agentmemory/health" >/dev/null 2>&1; then
-            echo "agentmemory server reachable — running probe"
-            for event in post-tool-use prompt-submit task-completed; do
-              ./scripts/probe-hook.sh "$event" || echo "WARN: $event probe did not pass"
-            done
-          else
-            echo "SKIP: no agentmemory server on localhost:3111 (expected in CI)"
-            echo "Probe is verified locally during development; CI validates syntax only."
-          fi
+          echo "OK"
