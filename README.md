@@ -3,7 +3,7 @@
 > Zcode plugin for [agentmemory](https://github.com/rohitg00/agentmemory) — unified agent memory across sessions, projects, and tools, via MCP and 12 lifecycle hooks.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![Zcode Plugin](https://img.shields.io/badge/Zcode-plugin-blue.svg)](https://zcode.dev)
+[![Zcode Plugin](https://img.shields.io/badge/Zcode-plugin-blue.svg)](https://zcode.z.ai/en/docs/welcome)
 [![MCP Compatible](https://img.shields.io/badge/MCP-compatible-green.svg)](https://modelcontextprotocol.io)
 [![Node >=18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org)
 [![Hooks: 12](https://img.shields.io/badge/hooks-12-orange.svg)](#hooks)
@@ -13,7 +13,7 @@
 
 ## What is this
 
-A drop-in plugin for the [Zcode](https://zcode.dev) CLI that wires the [agentmemory](https://github.com/rohitg00/agentmemory) memory layer into every session automatically. Once installed, every tool call, prompt, session boundary, and commit is captured as an observation and stored in a local agentmemory server. The agent can then `recall`, `recap`, `handoff`, and `remember` across sessions — full continuity without manual logging.
+A drop-in plugin for the [Zcode](https://zcode.z.ai/en/docs/welcome) CLI that wires the [agentmemory](https://github.com/rohitg00/agentmemory) memory layer into every session automatically. Once installed, every tool call, prompt, session boundary, and commit is captured as an observation and stored in a local agentmemory server. The agent can then `recall`, `recap`, `handoff`, and `remember` across sessions — full continuity without manual logging.
 
 This is the Zcode counterpart of the official agentmemory integrations for Claude Code, Codex CLI, OpenCode, Cursor, Windsurf, and 14+ other agents. It follows the same hook conventions so plugin behaviour is consistent across the ecosystem.
 
