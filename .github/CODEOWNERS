@@ -1,0 +1,12 @@
+# Default code owners — every PR requires review from the maintainer.
+# Add more granular ownership as the project grows.
+
+*       @Maatq1544
+
+# Hook scripts require careful review — changes here affect every Zcode session.
+hooks/  @Maatq1544
+
+# Documentation can be reviewed by anyone who has opened a docs PR.
+/docs/  @Maatq1544
+README.md @Maatq1544
+INSTALL.md @Maatq1544

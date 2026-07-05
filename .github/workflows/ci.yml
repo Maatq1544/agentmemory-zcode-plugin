@@ -1,0 +1,146 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint hook scripts
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Make scripts executable
+        run: |
+          chmod +x hooks/scripts/*.mjs hooks/run-hook scripts/probe-hook.sh
+          ls -l hooks/scripts/*.mjs
+
+      - name: Syntax check all hook scripts
+        run: |
+          for f in hooks/scripts/*.mjs; do
+            echo "checking $f"
+            node --check "$f" || (echo "FAIL: $f has syntax errors" && exit 1)
+          done
+
+      - name: Lint dispatcher
+        run: |
+          bash -n hooks/run-hook || (echo "FAIL: run-hook has bash errors" && exit 1)
+
+      - name: Validate hooks.json
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('hooks/hooks.json', 'utf8'))" \
+            || (echo "FAIL: hooks.json is not valid JSON" && exit 1)
+
+      - name: Validate package.json
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))" \
+            || (echo "FAIL: package.json is not valid JSON" && exit 1)
+
+      - name: Validate plugin manifest
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('.zcode-plugin/plugin.json', 'utf8'))" \
+            || (echo "FAIL: .zcode-plugin/plugin.json is not valid JSON" && exit 1)
+
+      - name: Secrets scan
+        run: |
+          if grep -rE '(gho_|ghp_|github_pat_|sk-[a-zA-Z0-9]{20,}|AGENTMEMORY_SECRET=[^[:space:]]{5,})' \
+               --include='*.mjs' --include='*.json' --include='*.md' --include='*.sh' --include='*.yml' \
+               . ; then
+            echo "FAIL: secret pattern found in source"
+            exit 1
+          fi
+          echo "OK: no secrets found"
+
+  docs-check:
+    name: Check documentation links
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that every hook script is referenced in docs
+        run: |
+          for f in hooks/scripts/*.mjs; do
+            base=$(basename "$f")
+            if ! grep -q "$base" README.md docs/*.md 2>/dev/null; then
+              echo "WARN: $base is not mentioned in any doc file"
+            fi
+          done
+
+      - name: Check every doc exists
+        run: |
+          for doc in docs/01-configuration.md docs/02-events-reference.md \
+                     docs/03-skills.md docs/04-architecture.md docs/05-troubleshooting.md \
+                     README.md INSTALL.md CONTRIBUTING.md SECURITY.md CHANGELOG.md LICENSE; do
+            if [[ ! -f "$doc" ]]; then
+              echo "FAIL: required doc $doc is missing"
+              exit 1
+            fi
+          done
+          echo "OK: all required docs present"
+
+  probe:
+    name: Probe every hook
+    runs-on: ubuntu-latest
+
+    services:
+      agentmemory:
+        image: rohitg00/agentmemory:latest
+        ports:
+          - 3111:3111
+        env:
+          AGENTMEMORY_URL: http://localhost:3111
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Wait for agentmemory server
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:3111/agentmemory/health > /dev/null 2>&1; then
+              echo "server up"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "FAIL: server did not start within 30 seconds"
+          exit 1
+
+      - name: Make scripts executable
+        run: |
+          chmod +x hooks/scripts/*.mjs hooks/run-hook scripts/probe-hook.sh
+
+      - name: Probe every hook
+        run: |
+          failed=0
+          for event in session-start prompt-submit pre-tool-use post-tool-use \
+                       post-tool-failure pre-compact subagent-start subagent-stop \
+                       notification task-completed stop session-end; do
+            echo "=== probing $event ==="
+            if ! AGENTMEMORY_URL=http://localhost:3111 ./scripts/probe-hook.sh "$event"; then
+              echo "FAIL: probe for $event failed"
+              failed=$((failed + 1))
+            fi
+          done
+          if [[ $failed -gt 0 ]]; then
+            echo "FAIL: $failed probes failed"
+            exit 1
+          fi
+          echo "OK: all 12 probes passed"

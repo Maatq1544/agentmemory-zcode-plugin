@@ -1,0 +1,29 @@
+{
+  "name": "agentmemory-zcode-plugin",
+  "version": "0.1.0",
+  "description": "Zcode plugin for agentmemory — unified agent memory via MCP with 12 lifecycle hooks and 16 skills",
+  "license": "MIT",
+  "author": {
+    "name": "Maatq1544",
+    "url": "https://github.com/Maatq1544"
+  },
+  "homepage": "https://github.com/Maatq1544/agentmemory-zcode-plugin#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Maatq1544/agentmemory-zcode-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Maatq1544/agentmemory-zcode-plugin/issues"
+  },
+  "keywords": [
+    "zcode",
+    "agentmemory",
+    "mcp",
+    "memory",
+    "hooks",
+    "agent"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

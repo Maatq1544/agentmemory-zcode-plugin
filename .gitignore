@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tgz
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Test output
+coverage/
+.nyc_output/
+
+# OS
+Thumbs.db
+
+# Local probe artefacts (probe writes here by default)
+.probe/
+
+# Zcode plugin cache metadata (regenerated on install)
+.zcode-plugin-seed.json

@@ -1,0 +1,23 @@
+{
+  "name": "agentmemory",
+  "version": "0.1.0",
+  "description": "Unified agent memory via MCP — shared context across all agents. 12 lifecycle hooks, 16 skills, full memory_* toolset.",
+  "author": { "name": "Z.ai" },
+  "license": "MIT",
+  "skills": "skills",
+  "hooks": "hooks/hooks.json",
+  "mcpServers": {
+    "agentmemory": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@agentmemory/mcp"
+      ],
+      "env": {
+        "AGENTMEMORY_SECRET": "",
+        "AGENTMEMORY_TOOLS": "all",
+        "AGENTMEMORY_URL": "http://localhost:3111"
+      }
+    }
+  }
+}

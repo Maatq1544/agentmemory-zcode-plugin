@@ -1,0 +1,137 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook session-start",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook prompt-submit",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|Read|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook pre-tool-use",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook post-tool-use",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook post-tool-failure",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook pre-compact",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook subagent-start",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook subagent-stop",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook notification",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "TaskCompleted": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook task-completed",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook stop",
+            "async": false
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${ZCODE_PLUGIN_ROOT}/hooks/run-hook session-end",
+            "async": false
+          }
+        ]
+      }
+    ]
+  }
+}
