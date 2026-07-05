@@ -55,14 +55,99 @@ zcode plugin install .
 
 ### Option C — Manual install (no marketplace)
 
-Copy the plugin into the Zcode plugins directory:
+This option is for users who want full control over their Zcode configuration or are not using the marketplace. Two changes are required:
+
+**1. Copy the plugin into the Zcode plugins directory:**
 
 ```bash
 git clone https://github.com/Maatq1544/agentmemory-zcode-plugin.git \
   ~/.zcode/plugins/agentmemory-zcode-plugin
 ```
 
-Then add the MCP server entry to `~/.zcode/cli/config.json` (see [docs/01-configuration.md](./docs/01-configuration.md) for the exact block).
+**2. Add the MCP server entry to `~/.zcode/cli/config.json`.**
+
+Open `~/.zcode/cli/config.json` in your editor and locate the `mcp.servers` object. Add (or merge) the following block:
+
+```json
+{
+  "agentmemory": {
+    "type": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@agentmemory/mcp"
+    ],
+    "env": {
+      "AGENTMEMORY_SECRET": "",
+      "AGENTMEMORY_TOOLS": "all",
+      "AGENTMEMORY_URL": "http://localhost:3111"
+    }
+  }
+}
+```
+
+The resulting `mcp.servers` section should look like:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "agentmemory": {
+        "type": "stdio",
+        "command": "npx",
+        "args": ["-y", "@agentmemory/mcp"],
+        "env": {
+          "AGENTMEMORY_SECRET": "",
+          "AGENTMEMORY_TOOLS": "all",
+          "AGENTMEMORY_URL": "http://localhost:3111"
+        }
+      }
+    }
+  }
+}
+```
+
+Notes:
+
+- `"type": "stdio"` is the default transport in Zcode. If your existing config uses the shorthand form (omitting `type`), that is equivalent.
+- Merge by hand if you already have other MCP servers configured — do not overwrite the entire `servers` block.
+- If `AGENTMEMORY_URL` differs from `http://localhost:3111` (for example, you run the server on a different port), update the value here.
+- For an authenticated server, leave `AGENTMEMORY_SECRET` empty in the file and provide it through the shell environment instead — see [docs/01-configuration.md](./docs/01-configuration.md).
+
+**3. Register the hooks (if not using marketplace auto-discovery):**
+
+The plugin's `hooks/hooks.json` registers all 12 lifecycle events. To activate them, copy the file's contents into `~/.zcode/cli/config.json` under a top-level `hooks` block:
+
+```json
+{
+  "hooks": {
+    "enabled": true,
+    "events": {
+      "SessionStart":         [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook session-start" } ] } ],
+      "UserPromptSubmit":     [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook prompt-submit" } ] } ],
+      "PreToolUse":           [ { "matcher": "Edit|Write|Read|Glob|Grep", "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook pre-tool-use" } ] } ],
+      "PostToolUse":          [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook post-tool-use" } ] } ],
+      "PostToolUseFailure":   [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook post-tool-failure" } ] } ],
+      "PreCompact":           [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook pre-compact" } ] } ],
+      "SubagentStart":        [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook subagent-start" } ] } ],
+      "SubagentStop":         [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook subagent-stop" } ] } ],
+      "Notification":         [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook notification" } ] } ],
+      "TaskCompleted":        [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook task-completed" } ] } ],
+      "Stop":                 [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook stop" } ] } ],
+      "SessionEnd":           [ { "hooks": [ { "type": "command", "command": "/Users/you/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook session-end" } ] } ]
+    }
+  }
+}
+```
+
+Replace `/Users/you/.zcode/plugins/agentmemory-zcode-plugin` with the actual path where you cloned the repository. Make the scripts executable:
+
+```bash
+chmod +x ~/.zcode/plugins/agentmemory-zcode-plugin/hooks/run-hook
+chmod +x ~/.zcode/plugins/agentmemory-zcode-plugin/hooks/scripts/*.mjs
+```
+
+> **Warning:** Do not register the same hook event in both `~/.zcode/cli/config.json` and the plugin's own `hooks/hooks.json` simultaneously. Doing so causes each tool call to fire two observation POSTs (see [docs/05-troubleshooting.md](./docs/05-troubleshooting.md)).
 
 ### Verify
 

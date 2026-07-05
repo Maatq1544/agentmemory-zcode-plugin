@@ -47,6 +47,37 @@ After the first tool call, open <http://localhost:3113> to see observations land
 
 See [INSTALL.md](./INSTALL.md) for the full step-by-step guide, including the manual probe that confirms each hook fires correctly before you trust it with a real session.
 
+### Manual MCP server configuration
+
+If you prefer to wire up the MCP server by hand (or are not using the Zcode marketplace), add the following block to the `mcp.servers` section of `~/.zcode/cli/config.json`:
+
+```json
+{
+  "agentmemory": {
+    "type": "stdio",
+    "command": "npx",
+    "args": [
+      "-y",
+      "@agentmemory/mcp"
+    ],
+    "env": {
+      "AGENTMEMORY_SECRET": "",
+      "AGENTMEMORY_TOOLS": "all",
+      "AGENTMEMORY_URL": "http://localhost:3111"
+    }
+  }
+}
+```
+
+Notes:
+
+- `"type": "stdio"` is the default transport in Zcode. If your config already uses the shorthand form (omitting `type`), that is equivalent — both formats work.
+- `"AGENTMEMORY_URL"` should match the address of your local `agentmemory serve` process. If you run the server on a different host or port, update it here.
+- `"AGENTMEMORY_SECRET"` should be left empty for unauthenticated local servers. For authenticated deployments, set it via environment variable instead of committing it to `config.json`.
+- `"AGENTMEMORY_TOOLS"` can be set to a comma-separated subset to limit which MCP tools the agent sees (see [docs/01-configuration.md](./docs/01-configuration.md)).
+
+After saving the config, restart Zcode. The agentmemory tools (`memory_recall`, `memory_save`, etc.) will become available to the agent on the next session.
+
 ## Hooks
 
 This plugin registers 12 lifecycle hooks via [`hooks/hooks.json`](./hooks/hooks.json). Each hook delegates to a single Node script in [`hooks/scripts/`](./hooks/scripts) through the [`hooks/run-hook`](./hooks/run-hook) dispatcher.
